@@ -7,18 +7,24 @@ import javax.annotation.Nullable;
 
 public class MissingState implements StatusState {
 
+    private static final int RETRY_TICKS = 100;
+
     @Nullable private PlanState simulatedPlanState;
+    private int retryTicks;
 
     MissingState() {}
 
     @Override
     public StatusState handle(RequesterBlockEntity host, int slot) {
-        // re-run the crafting job plan to see if we are still missing ingredients
         if (simulatedPlanState != null) {
             var planSim = simulatedPlanState.handle(host, slot);
             simulatedPlanState = null;
+            retryTicks = 0;
             return planSim;
         }
+
+        if (++retryTicks < RETRY_TICKS) return this;
+        retryTicks = 0;
 
         var idleSim = IDLE.handle(host, slot);
         if (idleSim == IDLE || idleSim == EXPORT) {
