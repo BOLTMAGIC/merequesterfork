@@ -232,7 +232,7 @@ public class RequesterBlockEntity extends AENetworkBlockEntity implements Reques
     private void updateRequestStatus(int slot, StatusState state) {
         var old = requestStatus[slot];
         requestStatus[slot] = state;
-        if (old != state && (old instanceof LinkState) != (state instanceof LinkState)) {
+        if ((old instanceof LinkState) != (state instanceof LinkState)) {
             cachedRequestedJobs = null;
         }
         if (state.type().translateToClient() != requests.get(slot).getClientStatus()) {
