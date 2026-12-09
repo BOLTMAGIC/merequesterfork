@@ -211,8 +211,10 @@ public class RequesterBlockEntity extends AENetworkBlockEntity implements Reques
 
             updateRequestStatus(i, result);
         }
-        sleeping = tickRateModulation == TickRateModulation.SLEEP;
-        currentTickRate = tickRateModulation;
+
+        // stay awake when something changed, so a canceled or finished job is re-evaluated next tick
+        sleeping = !changed && tickRateModulation == TickRateModulation.SLEEP;
+        currentTickRate = sleeping ? TickRateModulation.SLEEP : TickRateModulation.IDLE;
         return changed;
     }
 

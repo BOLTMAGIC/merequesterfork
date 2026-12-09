@@ -65,12 +65,12 @@ public class StorageManager implements IStorageWatcherNode, TagSerializable<Comp
         return 0;
     }
 
-    void invalidate(int slot) {
+    public void invalidate(int slot) {
         get(slot).pendingAmount = 0;
         computeKnownAmount(slot);
     }
 
-    void invalidateAll() {
+    public void invalidateAll() {
         for (var i = 0; i < storages.length; i++) {
             if (storages[i] != null) invalidate(i);
         }

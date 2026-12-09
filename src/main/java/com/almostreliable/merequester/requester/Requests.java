@@ -21,7 +21,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Objects;
 
@@ -191,7 +190,7 @@ public class Requests implements MEStorage, GenericInternalInventory, InternalIn
     }
 
     @Override
-    public void setItemDirect(int slot, @Nonnull ItemStack stack) {
+    public void setItemDirect(int slot, ItemStack stack) {
         if (stack.isEmpty()) {
             setStack(slot, null);
         } else {

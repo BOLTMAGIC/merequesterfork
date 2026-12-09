@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog],
 and this project adheres to [Semantic Versioning].
 
-## [Unreleased]
+## [1.2.2] - 2026-12-10
 
 - reduced tick usage of the ME Requester: it now sleeps while idle and while waiting for crafting jobs, and only ticks at a configurable rate (`min_tick_rate`/`max_tick_rate`) while working
 - Requesters are woken up immediately when their requests change, so reactions stay instant despite sleeping
@@ -17,9 +17,10 @@ and this project adheres to [Semantic Versioning].
 - ported the retry behavior of 26.1.2: blocking requests (missing ingredients, no free CPU) back off with a jittered, exponentially growing delay instead of retrying every tick
 - added a `CPU` request status: submissions failing with a CPU error code no longer return to idle immediately, they wait until at least one crafting CPU is free
 - missing ingredients are now detected from the crafting plan itself instead of only from a failed submission
-- cancelling a crafting job re-reads the stored amount, so the requester no longer thinks the items are already there and skips the request
+- cancelling or finishing a crafting job re-reads the stored amount, so the requester no longer thinks the items are already there and skips the request
 - inserting crafted items into a slot that was reset while the job was running no longer crashes, the amount is simply dropped
 - added a `CPU` entry to the request status tooltip
+- a Requester no longer falls back to sleep in the same tick a request state changed, so a canceled or finished crafting job is picked up on the next tick instead of waiting for the next scheduled one
 
 ## [1.2.1] - 2026-06-22
 
