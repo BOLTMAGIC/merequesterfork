@@ -28,7 +28,6 @@ public class IdleState implements StatusState {
 
     @Override
     public TickRateModulation getTickRateModulation() {
-        // nothing to do, the requester can sleep until it is alerted
         return TickRateModulation.SLEEP;
     }
 }

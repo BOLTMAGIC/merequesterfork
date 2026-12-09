@@ -53,8 +53,13 @@ public class RequesterBlockEntity extends AENetworkBlockEntity implements Reques
     private final StorageManager storageManager;
     private final IActionSource actionSource;
 
+    @Nullable private Component cachedTerminalName;
+    private boolean cachedActive;
+    private boolean activeDirty = true;
+    @Nullable private ImmutableSet<ICraftingLink> cachedRequestedJobs;
+
     private TickRateModulation currentTickRate = TickRateModulation.IDLE;
-    private boolean sleeping = false;
+    private boolean sleeping;
 
     public RequesterBlockEntity(BlockEntityType<?> blockEntityType, BlockPos pos, BlockState blockState) {
         super(blockEntityType, pos, blockState);
@@ -95,6 +100,7 @@ public class RequesterBlockEntity extends AENetworkBlockEntity implements Reques
         if (mode == SettingsFrom.MEMORY_CARD) {
             if (input.contains(REQUESTS_ID)) requests.deserialize(input.getCompound(REQUESTS_ID));
         }
+        cachedTerminalName = null;
     }
 
     @Override
@@ -131,7 +137,6 @@ public class RequesterBlockEntity extends AENetworkBlockEntity implements Reques
     @Override
     public void requestChanged(int index) {
         storageManager.clear(index);
-        // wake the requester up so a changed request is picked up without waiting for the next tick
         sleeping = false;
         var node = getMainNode();
         node.ifPresent(grid -> {
@@ -147,14 +152,18 @@ public class RequesterBlockEntity extends AENetworkBlockEntity implements Reques
 
     @Override
     public Component getTerminalName() {
-        return hasCustomName() ?
-            Objects.requireNonNull(getCustomName()) :
-            Utils.translate("block", MERequester.REQUESTER_ID);
+        if (cachedTerminalName == null) {
+            cachedTerminalName = hasCustomName() ?
+                Objects.requireNonNull(getCustomName()) :
+                Utils.translate("block", MERequester.REQUESTER_ID);
+        }
+        return cachedTerminalName;
     }
 
     @Override
     public void onOrientationChanged(BlockOrientation orientation) {
         super.onOrientationChanged(orientation);
+        cachedTerminalName = null;
         getMainNode().setExposedOnSides(getExposedSides());
     }
 
@@ -172,6 +181,7 @@ public class RequesterBlockEntity extends AENetworkBlockEntity implements Reques
                 requestStatus[i] = new LinkState(link);
             }
         }
+        cachedRequestedJobs = null;
     }
 
     private CompoundTag serializeStatus() {
@@ -220,9 +230,14 @@ public class RequesterBlockEntity extends AENetworkBlockEntity implements Reques
     }
 
     private void updateRequestStatus(int slot, StatusState state) {
+        var old = requestStatus[slot];
         requestStatus[slot] = state;
+        if (old != state && (old instanceof LinkState) != (state instanceof LinkState)) {
+            cachedRequestedJobs = null;
+        }
         if (state.type().translateToClient() != requests.get(slot).getClientStatus()) {
             requests.get(slot).setClientStatus(state.type().translateToClient());
+            activeDirty = true;
             markForUpdate();
         }
     }
@@ -234,7 +249,17 @@ public class RequesterBlockEntity extends AENetworkBlockEntity implements Reques
     }
 
     boolean isActive() {
-        return Arrays.stream(requestStatus).anyMatch(p -> p.type().translateToClient() != RequestStatus.IDLE);
+        if (activeDirty) {
+            cachedActive = false;
+            for (var state : requestStatus) {
+                if (state.type().translateToClient() != RequestStatus.IDLE) {
+                    cachedActive = true;
+                    break;
+                }
+            }
+            activeDirty = false;
+        }
+        return cachedActive;
     }
 
     public IGrid getMainNodeGrid() {
@@ -253,10 +278,14 @@ public class RequesterBlockEntity extends AENetworkBlockEntity implements Reques
 
     @Override
     public ImmutableSet<ICraftingLink> getRequestedJobs() {
-        return Arrays.stream(requestStatus)
-            .filter(LinkState.class::isInstance)
-            .map(state -> ((LinkState) state).link())
-            .collect(ImmutableSet.toImmutableSet());
+        if (cachedRequestedJobs == null) {
+            ImmutableSet.Builder<ICraftingLink> builder = ImmutableSet.builder();
+            for (var state : requestStatus) {
+                if (state instanceof LinkState cls) builder.add(cls.link());
+            }
+            cachedRequestedJobs = builder.build();
+        }
+        return cachedRequestedJobs;
     }
 
     @Override

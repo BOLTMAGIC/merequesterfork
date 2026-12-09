@@ -26,7 +26,6 @@ public record LinkState(ICraftingLink link) implements StatusState {
 
     @Override
     public TickRateModulation getTickRateModulation() {
-        // waiting for a crafting job to finish doesn't need to tick often
         return TickRateModulation.SLEEP;
     }
 }

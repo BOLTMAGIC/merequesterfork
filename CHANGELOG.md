@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning].
 
 - reduced tick usage of the ME Requester: it now sleeps while idle and while waiting for crafting jobs, and only ticks at a configurable rate (`min_tick_rate`/`max_tick_rate`) while working
 - Requesters are woken up immediately when their requests change, so reactions stay instant despite sleeping
+- cached terminal name, active state and crafting link set per Requester to avoid recomputation every tick
+- stack watcher updates now use a key-to-slot hash map instead of scanning all slots
+- cached the sorted requester list in the Requester Terminal menu
 
 ## [1.2.1] - 2026-06-22
 

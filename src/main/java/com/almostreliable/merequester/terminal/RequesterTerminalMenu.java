@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import javax.annotation.Nullable;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -31,6 +32,7 @@ public class RequesterTerminalMenu extends AbstractRequesterMenu {
 
     private final Long2ObjectOpenHashMap<RequestTracker> byId = new Long2ObjectOpenHashMap<>();
     private final Map<RequesterBlockEntity, RequestTracker> byRequester = new IdentityHashMap<>();
+    @Nullable private List<RequesterBlockEntity> cachedSortedRequesters;
 
     protected RequesterTerminalMenu(MenuType<?> menuType, int id, Inventory playerInventory, Object host) {
         super(menuType, id, playerInventory, host);
@@ -55,11 +57,13 @@ public class RequesterTerminalMenu extends AbstractRequesterMenu {
     @Override
     protected ItemStack transferStackToMenu(ItemStack stack) {
         // sort the requesters like in the terminal to refer to the same slots
-        var requesters = byRequester.keySet()
-            .stream().sorted(Comparator.comparingLong(RequesterBlockEntity::getSortValue)).toList();
+        if (cachedSortedRequesters == null) {
+            cachedSortedRequesters = byRequester.keySet()
+                .stream().sorted(Comparator.comparingLong(RequesterBlockEntity::getSortValue)).toList();
+        }
 
         // find the first available slot and put the stack there
-        for (var requester : requesters) {
+        for (var requester : cachedSortedRequesters) {
             var targetSlot = requester.getRequests().firstAvailableIndex();
             if (targetSlot == -1) continue;
             byRequester.get(requester).getServer().insertItem(targetSlot, stack, false);
@@ -73,6 +77,7 @@ public class RequesterTerminalMenu extends AbstractRequesterMenu {
         assert grid != null;
         byId.clear();
         byRequester.clear();
+        cachedSortedRequesters = null;
 
         // clear the current data on the client
         Platform.sendClearData(getPlayer());

@@ -10,12 +10,16 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class StorageManager implements IStorageWatcherNode, TagSerializable<CompoundTag> {
 
     private final RequesterBlockEntity host;
     private final Storage[] storages;
+    private final Map<AEKey, List<Integer>> slotsByKey = new HashMap<>();
     @Nullable private IStackWatcher stackWatcher;
 
     StorageManager(RequesterBlockEntity host) {
@@ -33,6 +37,7 @@ public class StorageManager implements IStorageWatcherNode, TagSerializable<Comp
     @Override
     public void updateWatcher(IStackWatcher newWatcher) {
         stackWatcher = newWatcher;
+        rebuildKeyIndex();
         resetWatcher();
         for (var i = 0; i < storages.length; i++) {
             computeKnownAmount(i);
@@ -41,11 +46,11 @@ public class StorageManager implements IStorageWatcherNode, TagSerializable<Comp
 
     @Override
     public void onStackChange(AEKey key, long amount) {
-        for (var i = 0; i < storages.length; i++) {
-            if (key.equals(host.getRequests().getKey(i))) {
-                get(i).knownAmount = amount;
-                get(i).pendingAmount = 0;
-            }
+        var slots = slotsByKey.get(key);
+        if (slots == null) return;
+        for (var slot : slots) {
+            get(slot).knownAmount = amount;
+            get(slot).pendingAmount = 0;
         }
     }
 
@@ -91,7 +96,17 @@ public class StorageManager implements IStorageWatcherNode, TagSerializable<Comp
     void clear(int slot) {
         get(slot).knownAmount = -1;
         computeKnownAmount(slot);
+        rebuildKeyIndex();
         resetWatcher();
+    }
+
+    private void rebuildKeyIndex() {
+        slotsByKey.clear();
+        for (var i = 0; i < storages.length; i++) {
+            var key = host.getRequests().getKey(i);
+            if (key == null) continue;
+            slotsByKey.computeIfAbsent(key, k -> new ArrayList<>(1)).add(i);
+        }
     }
 
     private void populateWatcher(IStackWatcher watcher) {
