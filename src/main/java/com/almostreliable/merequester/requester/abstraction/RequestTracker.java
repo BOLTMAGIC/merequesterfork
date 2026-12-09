@@ -13,6 +13,7 @@ public final class RequestTracker {
     private final long id;
     private final long sortBy;
     private final String name;
+    private final RequesterBlockEntity requester;
     private final Requests server;
     private final Requests client;
 
@@ -20,6 +21,7 @@ public final class RequestTracker {
         this.id = id;
         this.sortBy = requester.getSortValue();
         this.name = requester.getTerminalName().getString();
+        this.requester = requester;
         this.server = requester.getRequests();
         this.client = new Requests();
     }
@@ -42,5 +44,9 @@ public final class RequestTracker {
 
     public Requests getClient() {
         return client;
+    }
+
+    public RequesterBlockEntity requester() {
+        return requester;
     }
 }

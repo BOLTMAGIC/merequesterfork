@@ -21,6 +21,8 @@ final class Config {
         final ForgeConfigSpec.IntValue requests;
         final ForgeConfigSpec.DoubleValue idleEnergy;
         final ForgeConfigSpec.BooleanValue requireChannel;
+        final ForgeConfigSpec.IntValue minTickRate;
+        final ForgeConfigSpec.IntValue maxTickRate;
 
         private CommonConfig(ForgeConfigSpec.Builder builder) {
             builder.push(MERequester.REQUESTER_ID);
@@ -31,6 +33,14 @@ final class Config {
                 .defineInRange("idle_energy", 5.0, 0.0, Double.MAX_VALUE);
             requireChannel = builder.comment("Whether the ME Requester requires an ME network channel to function.")
                 .define("require_channel", true);
+            minTickRate = builder
+                .comment("The minimum amount of ticks between two ticks of an ME Requester while it is working.")
+                .defineInRange("min_tick_rate", 5, 1, 100);
+            maxTickRate = builder
+                .comment(
+                        "The maximum amount of ticks between two ticks of an ME Requester while it is idle or waiting. " +
+                            "Higher values save ticks but make the requester react slower.")
+                .defineInRange("max_tick_rate", 60, 1, 600);
             builder.pop();
         }
     }

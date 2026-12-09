@@ -47,6 +47,7 @@ public class MissingState implements StatusState {
 
     @Override
     public TickRateModulation getTickRateModulation() {
-        return TickRateModulation.IDLE;
+        // missing ingredients: only re-check occasionally instead of every tick
+        return TickRateModulation.SLOWER;
     }
 }

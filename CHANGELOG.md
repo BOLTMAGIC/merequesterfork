@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog],
 and this project adheres to [Semantic Versioning].
 
+## [Unreleased]
+
+- reduced tick usage of the ME Requester: it now sleeps while idle and while waiting for crafting jobs, and only ticks at a configurable rate (`min_tick_rate`/`max_tick_rate`) while working
+- Requesters are woken up immediately when their requests change, so reactions stay instant despite sleeping
+
 ## [1.2.1] - 2026-06-22
 
 - fixed Mixins not loading ([#65](https://github.com/AlmostReliable/merequester/issues/65))

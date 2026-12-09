@@ -40,6 +40,14 @@ public final class Platform {
         return Config.COMMON.requireChannel.get();
     }
 
+    public static int getMinTickRate() {
+        return Config.COMMON.minTickRate.get();
+    }
+
+    public static int getMaxTickRate() {
+        return Config.COMMON.maxTickRate.get();
+    }
+
     @SuppressWarnings("Convert2MethodRef")
     public static CreativeModeTab createTab() {
         return CreativeModeTab.builder()

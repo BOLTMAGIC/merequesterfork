@@ -95,6 +95,7 @@ public abstract class AbstractRequesterMenu extends AEBaseMenu {
         if (requestTracker == null) return;
         var request = requestTracker.getServer().get(requestIndex);
         request.updateState(state);
+        requestTracker.requester().requestChanged(requestIndex);
     }
 
     public void updateRequesterNumbers(long requesterId, int requestIndex, long amount, long batch) {
@@ -103,6 +104,7 @@ public abstract class AbstractRequesterMenu extends AEBaseMenu {
         var request = requestTracker.getServer().get(requestIndex);
         request.updateAmount(amount);
         request.updateBatch(batch);
+        requestTracker.requester().requestChanged(requestIndex);
     }
 
     protected abstract void sendFullUpdate(@Nullable IGrid grid);

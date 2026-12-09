@@ -54,6 +54,7 @@ public class RequesterBlockEntity extends AENetworkBlockEntity implements Reques
     private final IActionSource actionSource;
 
     private TickRateModulation currentTickRate = TickRateModulation.IDLE;
+    private boolean sleeping = false;
 
     public RequesterBlockEntity(BlockEntityType<?> blockEntityType, BlockPos pos, BlockState blockState) {
         super(blockEntityType, pos, blockState);
@@ -112,12 +113,17 @@ public class RequesterBlockEntity extends AENetworkBlockEntity implements Reques
 
     @Override
     public TickingRequest getTickingRequest(IGridNode node) {
-        return new TickingRequest(1, 20, false, false);
+        return new TickingRequest(
+            Platform.getMinTickRate(),
+            Platform.getMaxTickRate(),
+            sleeping,
+            true
+        );
     }
 
     @Override
     public TickRateModulation tickingRequest(IGridNode node, int ticksSinceLastCall) {
-        if (level == null || level.isClientSide || !getMainNode().isActive()) return TickRateModulation.IDLE;
+        if (level == null || level.isClientSide || !getMainNode().isActive()) return TickRateModulation.SLEEP;
         if (handleRequests()) setChanged();
         return currentTickRate;
     }
@@ -125,6 +131,12 @@ public class RequesterBlockEntity extends AENetworkBlockEntity implements Reques
     @Override
     public void requestChanged(int index) {
         storageManager.clear(index);
+        // wake the requester up so a changed request is picked up without waiting for the next tick
+        sleeping = false;
+        var node = getMainNode();
+        node.ifPresent(grid -> {
+            if (node.isActive()) grid.getTickManager().alertDevice(node.getNode());
+        });
         saveChanges();
     }
 
@@ -178,7 +190,7 @@ public class RequesterBlockEntity extends AENetworkBlockEntity implements Reques
     private boolean handleRequests() {
         var changed = false;
 
-        var tickRateModulation = TickRateModulation.IDLE;
+        var tickRateModulation = TickRateModulation.SLEEP;
         for (var i = 0; i < requestStatus.length; i++) {
             var state = requestStatus[i];
             var result = handleRequest(i);
@@ -192,6 +204,7 @@ public class RequesterBlockEntity extends AENetworkBlockEntity implements Reques
 
             updateRequestStatus(i, result);
         }
+        sleeping = tickRateModulation == TickRateModulation.SLEEP;
         currentTickRate = tickRateModulation;
         return changed;
     }
