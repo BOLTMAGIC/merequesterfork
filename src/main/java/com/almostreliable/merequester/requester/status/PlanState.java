@@ -3,6 +3,7 @@ package com.almostreliable.merequester.requester.status;
 import appeng.api.networking.crafting.CraftingSubmitErrorCode;
 import appeng.api.networking.crafting.ICraftingPlan;
 import appeng.api.networking.ticking.TickRateModulation;
+import com.almostreliable.merequester.platform.Platform;
 import com.almostreliable.merequester.requester.RequesterBlockEntity;
 
 import java.util.Objects;
@@ -33,7 +34,7 @@ public final class PlanState implements StatusState {
                     !plan.missingItems().isEmpty()) {
                     return new MissingState();
                 }
-                return IDLE;
+                return new RetryState(Platform.getMissingRetryTicks());
             }
 
             host.getStorageManager().get(index).setTotalAmount(plan.finalOutput().amount());

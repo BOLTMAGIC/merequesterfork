@@ -138,10 +138,7 @@ public class RequesterBlockEntity extends AENetworkBlockEntity implements Reques
     public void requestChanged(int index) {
         storageManager.clear(index);
         sleeping = false;
-        var node = getMainNode();
-        node.ifPresent(grid -> {
-            if (node.isActive()) grid.getTickManager().alertDevice(node.getNode());
-        });
+        alertDevice();
         saveChanges();
     }
 
@@ -302,7 +299,20 @@ public class RequesterBlockEntity extends AENetworkBlockEntity implements Reques
 
     @Override
     public void jobStateChange(ICraftingLink link) {
-        // tracked by request status
+        for (var i = 0; i < requestStatus.length; i++) {
+            if (requestStatus[i] instanceof LinkState cls && cls.link().equals(link)) {
+                sleeping = false;
+                alertDevice();
+                return;
+            }
+        }
+    }
+
+    private void alertDevice() {
+        var node = getMainNode();
+        node.ifPresent(grid -> {
+            if (node.isActive()) grid.getTickManager().alertDevice(node.getNode());
+        });
     }
 
     public long getSortValue() {

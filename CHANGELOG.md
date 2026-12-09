@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning].
 - stack watcher updates now use a key-to-slot hash map instead of scanning all slots
 - cached the sorted requester list in the Requester Terminal menu
 - requests with missing ingredients are only re-checked every `missing_retry_ticks` (default 100) instead of every tick
+- a failed craft submission no longer retries immediately: the request waits `missing_retry_ticks` before trying again, which keeps failed jobs from flooding the crafting calculation queue
+- `jobStateChange` is no longer an empty callback: it wakes the requester up so a finished or canceled job is picked up without waiting for the next scheduled tick
 
 ## [1.2.1] - 2026-06-22
 
