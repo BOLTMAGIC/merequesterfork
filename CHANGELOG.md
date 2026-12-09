@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning].
 - cached terminal name, active state and crafting link set per Requester to avoid recomputation every tick
 - stack watcher updates now use a key-to-slot hash map instead of scanning all slots
 - cached the sorted requester list in the Requester Terminal menu
+- requests with missing ingredients are only re-checked every `missing_retry_ticks` (default 100) instead of every tick
 
 ## [1.2.1] - 2026-06-22
 

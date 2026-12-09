@@ -23,6 +23,7 @@ final class Config {
         final ForgeConfigSpec.BooleanValue requireChannel;
         final ForgeConfigSpec.IntValue minTickRate;
         final ForgeConfigSpec.IntValue maxTickRate;
+        final ForgeConfigSpec.IntValue missingRetryTicks;
 
         private CommonConfig(ForgeConfigSpec.Builder builder) {
             builder.push(MERequester.REQUESTER_ID);
@@ -41,6 +42,11 @@ final class Config {
                         "The maximum amount of ticks between two ticks of an ME Requester while it is idle or waiting. " +
                             "Higher values save ticks but make the requester react slower.")
                 .defineInRange("max_tick_rate", 60, 1, 600);
+            missingRetryTicks = builder
+                .comment(
+                        "The amount of ticks an ME Requester waits before checking a request with missing ingredients again. " +
+                            "Higher values save ticks but delay the request once the ingredients become available.")
+                .defineInRange("missing_retry_ticks", 100, 1, 12000);
             builder.pop();
         }
     }

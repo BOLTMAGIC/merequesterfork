@@ -1,13 +1,12 @@
 package com.almostreliable.merequester.requester.status;
 
 import appeng.api.networking.ticking.TickRateModulation;
+import com.almostreliable.merequester.platform.Platform;
 import com.almostreliable.merequester.requester.RequesterBlockEntity;
 
 import javax.annotation.Nullable;
 
 public class MissingState implements StatusState {
-
-    private static final int RETRY_TICKS = 100;
 
     @Nullable private PlanState simulatedPlanState;
     private int retryTicks;
@@ -23,8 +22,8 @@ public class MissingState implements StatusState {
             return planSim;
         }
 
-        if (++retryTicks < RETRY_TICKS) return this;
-        retryTicks = 0;
+        if (++this.retryTicks < Platform.getMissingRetryTicks()) return this;
+        this.retryTicks = 0;
 
         var idleSim = IDLE.handle(host, slot);
         if (idleSim == IDLE || idleSim == EXPORT) {

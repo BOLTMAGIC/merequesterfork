@@ -48,6 +48,10 @@ public final class Platform {
         return Config.COMMON.maxTickRate.get();
     }
 
+    public static int getMissingRetryTicks() {
+        return Config.COMMON.missingRetryTicks.get();
+    }
+
     @SuppressWarnings("Convert2MethodRef")
     public static CreativeModeTab createTab() {
         return CreativeModeTab.builder()
