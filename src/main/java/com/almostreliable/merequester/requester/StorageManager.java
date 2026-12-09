@@ -65,6 +65,17 @@ public class StorageManager implements IStorageWatcherNode, TagSerializable<Comp
         return 0;
     }
 
+    void invalidate(int slot) {
+        get(slot).pendingAmount = 0;
+        computeKnownAmount(slot);
+    }
+
+    void invalidateAll() {
+        for (var i = 0; i < storages.length; i++) {
+            if (storages[i] != null) invalidate(i);
+        }
+    }
+
     @Override
     public CompoundTag serialize() {
         var tag = new CompoundTag();

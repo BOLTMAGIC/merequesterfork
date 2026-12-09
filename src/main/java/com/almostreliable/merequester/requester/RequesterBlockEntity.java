@@ -294,18 +294,24 @@ public class RequesterBlockEntity extends AENetworkBlockEntity implements Reques
                 return amount;
             }
         }
-        throw new IllegalStateException("No CraftingLinkState found");
+        // the slot was reset or changed while the job was still running
+        return 0;
     }
 
     @Override
     public void jobStateChange(ICraftingLink link) {
         for (var i = 0; i < requestStatus.length; i++) {
             if (requestStatus[i] instanceof LinkState cls && cls.link().equals(link)) {
+                storageManager.invalidate(i);
                 sleeping = false;
                 alertDevice();
                 return;
             }
         }
+        // the job finished or was canceled without a matching slot, refresh everything
+        storageManager.invalidateAll();
+        sleeping = false;
+        alertDevice();
     }
 
     private void alertDevice() {

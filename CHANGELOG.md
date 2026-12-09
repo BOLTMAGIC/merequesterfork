@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning].
 - added a `CPU` request status: submissions failing with a CPU error code no longer return to idle immediately, they wait until at least one crafting CPU is free
 - missing ingredients are now detected from the crafting plan itself instead of only from a failed submission
 - cancelling a crafting job re-reads the stored amount, so the requester no longer thinks the items are already there and skips the request
+- inserting crafted items into a slot that was reset while the job was running no longer crashes, the amount is simply dropped
+- added a `CPU` entry to the request status tooltip
 
 ## [1.2.1] - 2026-06-22
 
