@@ -48,10 +48,13 @@ public class StorageManager implements IStorageWatcherNode, TagSerializable<Comp
     public void onStackChange(AEKey key, long amount) {
         var slots = slotsByKey.get(key);
         if (slots == null) return;
+        var refillNeeded = false;
         for (var slot : slots) {
             get(slot).knownAmount = amount;
             get(slot).pendingAmount = 0;
+            if (computeAmountToCraft(slot) > 0) refillNeeded = true;
         }
+        if (refillNeeded) host.wake();
     }
 
     public long computeAmountToCraft(int slot) {

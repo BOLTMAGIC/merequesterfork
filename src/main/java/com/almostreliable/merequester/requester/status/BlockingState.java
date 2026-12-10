@@ -25,7 +25,11 @@ public abstract class BlockingState implements StatusState {
             retryPlan = null;
             if (result instanceof BlockingState) {
                 retryDelay = Math.min(retryDelay * 2, MAX_RETRY_DELAY);
+                retryTick = level.getGameTime() + retryDelay + level.getRandom().nextInt(retryDelay / 4 + 1);
+                return result;
             }
+            retryDelay = MIN_RETRY_DELAY;
+            retryTick = -1;
             return result;
         }
 

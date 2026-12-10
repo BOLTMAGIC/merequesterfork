@@ -323,6 +323,11 @@ public class RequesterBlockEntity extends AENetworkBlockEntity implements Reques
         });
     }
 
+    public void wake() {
+        sleeping = false;
+        alertDevice();
+    }
+
     public long getSortValue() {
         return (long) worldPosition.getZ() << 24 ^ (long) worldPosition.getX() << 8 ^ worldPosition.getY();
     }

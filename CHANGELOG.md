@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning].
 - inserting crafted items into a slot that was reset while the job was running no longer crashes, the amount is simply dropped
 - added a `CPU` entry to the request status tooltip
 - a Requester no longer falls back to sleep in the same tick a request state changed, so a canceled or finished crafting job is picked up on the next tick instead of waiting for the next scheduled one
+- the retry backoff now also applies when a retry itself ends in another blocking state (missing ingredients or no free CPU), instead of resending the request every 20 ticks
+- the `CPU` status only retries when a CPU is actually suitable: it must be idle, have enough available storage and its selection mode must allow automatic selection for machine requests
+- the Requester is woken up when a watched stack drops below the requested amount, so the stock is refilled again after falling below the configured level
 
 ## [1.2.1] - 2026-06-22
 
