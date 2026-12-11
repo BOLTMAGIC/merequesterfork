@@ -23,9 +23,10 @@ public abstract class BlockingState implements StatusState {
             if (retryPlan.isNotDone()) return this;
             var result = retryPlan.handle(host, slot);
             retryPlan = null;
-            if (result instanceof BlockingState) {
+            if (result instanceof BlockingState blocking) {
                 retryDelay = Math.min(retryDelay * 2, MAX_RETRY_DELAY);
                 retryTick = level.getGameTime() + retryDelay + level.getRandom().nextInt(retryDelay / 4 + 1);
+                blocking.copyRetryTimingFrom(this);
                 return result;
             }
             retryDelay = MIN_RETRY_DELAY;
@@ -61,5 +62,14 @@ public abstract class BlockingState implements StatusState {
 
     boolean canRetry(RequesterBlockEntity host) {
         return true;
+    }
+
+    /**
+     * Transfers the current retry timing to a freshly created blocking state so the
+     * backoff is not restarted from {@link #MIN_RETRY_DELAY} on every transition.
+     */
+    void copyRetryTimingFrom(BlockingState source) {
+        this.retryDelay = source.retryDelay;
+        this.retryTick = source.retryTick;
     }
 }
